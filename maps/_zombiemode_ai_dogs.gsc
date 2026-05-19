@@ -657,7 +657,7 @@ dog_init()
 	self ClearGoalVolume();
 
 	self.flame_damage_time = 0;
-	self.meleeDamage = 40;
+	self.meleeDamage = 35;
 
 	self.thundergun_disintegrate_func = ::dog_thundergun_disintegrate;
 	self.thundergun_knockdown_func = ::dog_thundergun_knockdown;

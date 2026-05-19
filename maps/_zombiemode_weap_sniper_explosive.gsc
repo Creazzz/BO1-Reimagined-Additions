@@ -28,7 +28,7 @@ sniper_explosive_on_player_connect()
 		level waittill( "connecting", player );
 		player thread wait_for_sniper_explosive_fired();
 		player thread watch_for_sniper_bolt();
-		//player thread disable_ads_while_reloading();
+		player thread disable_ads_while_reloading();
 	}
 }
 
@@ -196,6 +196,14 @@ disable_ads_while_reloading()
 				self AllowADS(false);
 				while(self.is_reloading)
 					wait_network_frame();
+					if(self hasPerk("specialty_fastreload")) // prevent ads speed bug
+					{
+						wait 0.15;
+					}
+					else
+					{
+						wait 0.3;
+					}
 				self AllowADS(true);
 			}
 		}

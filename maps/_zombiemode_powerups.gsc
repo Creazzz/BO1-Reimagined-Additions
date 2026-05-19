@@ -298,7 +298,7 @@ powerup_hud_overlay()
 		players[p].active_powerup_hud = [];
 
 		players[p] thread power_up_hud( "zom_icon_minigun", players[p].powerup_hud[0], "zombie_powerup_minigun_time", "zombie_powerup_minigun_on" );
-		players[p] thread power_up_hud( "specialty_lightningbolt_zombies", players[p].powerup_hud[1], "zombie_powerup_tesla_time", "zombie_powerup_tesla_on" );
+		players[p] thread power_up_hud( "zom_icon_minigun", players[p].powerup_hud[1], "zombie_powerup_tesla_time", "zombie_powerup_tesla_on" );
 		players[p] thread power_up_hud( "specialty_doublepoints_zombies", players[p].powerup_hud[2], "zombie_powerup_point_doubler_time", "zombie_powerup_point_doubler_on" );
 		players[p] thread power_up_hud( "specialty_instakill_zombies", players[p].powerup_hud[3], "zombie_powerup_insta_kill_time", "zombie_powerup_insta_kill_on" );
 		players[p] thread power_up_hud( "specialty_firesale_zombies", players[p].powerup_hud[4], "zombie_powerup_fire_sale_time", "zombie_powerup_fire_sale_on" );
@@ -509,7 +509,7 @@ get_valid_powerup()
 		}
 	}
 }
-
+//comback
 is_valid_powerup(powerup_name)
 {
 	// Carpenter needs 5 destroyed windows
@@ -899,20 +899,6 @@ powerup_drop(drop_point, player, zombie)
 	{
 		powerup powerup_setup();
 
-		if(level.last_powerup)
-		{
-			if(powerup.solo)
-			{
-				PlayFX( level._effect["powerup_grabbed_solo"], powerup.origin );
-			}
-			else
-			{
-				PlayFX( level._effect["powerup_grabbed"], powerup.origin );
-			}
-
-			level.last_powerup = false;
-		}
-
 		if(type == "score")
 		{
 			level.zombie_vars["zombie_drop_item"] = 0;
@@ -1134,6 +1120,17 @@ powerup_setup( powerup_override )
 
 	struct = level.zombie_powerups[powerup];
 
+	self.powerup_name 		= struct.powerup_name;
+	self.hint 				= struct.hint;
+	self.solo 				= struct.solo;
+	self.caution 			= struct.caution;
+	self.zombie_grabbable 	= struct.zombie_grabbable;
+
+	if ( !is_true( self.stolen ) )
+	{
+		self thread powerup_prefx();
+	}
+	
 	if ( powerup == "random_weapon" )
 	{
 		if(IsDefined(self.gg_powerup))
@@ -1233,21 +1230,66 @@ powerup_setup( powerup_override )
 		struct.weapon = self.weapon;
 	}
 
-	//TUEY Spawn Powerup
-	playsoundatposition("zmb_spawn_powerup", self.origin);
-
-	self.powerup_name 		= struct.powerup_name;
-	self.hint 				= struct.hint;
-	self.solo 				= struct.solo;
-	self.caution 			= struct.caution;
-	self.zombie_grabbable 	= struct.zombie_grabbable;
-
 	if( IsDefined( struct.fx ) )
 	{
 		self.fx = struct.fx;
 	}
+}
 
-	self PlayLoopSound("zmb_spawn_powerup_loop");
+powerup_prefx()
+{
+	self.not_grabbable = true;
+	self Hide();
+
+	model = Spawn("script_model", self.origin);
+	model.angles = self.angles;
+	model SetModel("tag_origin");
+	model PlayLoopSound("zmb_spawn_powerup_loop_bo4");
+
+	if ( self.solo )
+	{
+		fx = level._effect["powerup_on_solo"];
+	}
+	else if ( self.caution || self.zombie_grabbable )
+	{
+		fx = level._effect["powerup_on_red"];
+	}
+	else
+	{
+		fx = level._effect["powerup_on"];
+	}
+
+	PlayFXOnTag(fx, model, "tag_origin");
+
+	wait(1);
+
+	if(IsDefined(model))
+	{
+		model Delete();
+	}
+
+	if(level.last_powerup)
+	{
+		if(self.solo)
+		{
+			PlayFX( level._effect["powerup_grabbed_solo"], self.origin );
+		}
+		else
+		{
+			PlayFX( level._effect["powerup_grabbed"], self.origin );
+		}
+
+		level.last_powerup = false;
+	}
+
+	if(IsDefined(self))
+	{
+		self Show();
+		self.not_grabbable = false;
+
+		playsoundatposition("zmb_spawn_powerup_bo4", self.origin);
+		self PlayLoopSound("zmb_spawn_powerup_loop");
+	}
 }
 
 random_weapon_powerup_think(powerup)
@@ -1453,6 +1495,8 @@ powerup_zombie_grab()
 
 powerup_grab()
 {
+	// wait( 1 );
+
 	if ( isdefined( self ) && self.zombie_grabbable )
 	{
 		self thread powerup_zombie_grab();
@@ -1466,6 +1510,12 @@ powerup_grab()
 	range_squared = 64 * 64;
 	while (isdefined(self))
 	{
+		if(is_true(self.not_grabbable))
+		{
+			wait 0.05;
+			continue;
+		}
+
 		players = get_players();
 
 		for (i = 0; i < players.size; i++)
@@ -2135,6 +2185,10 @@ nuke_powerup( drop_item, grabber )
  		zombies_nuked[i] dodamage( zombies_nuked[i].health + 666, zombies_nuked[i].origin, grabber );
  	}
 
+	points_per_zombie = 50; // change this to whatever you want
+	total_kills = zombies_nuked.size;
+	total_points = 400 + total_kills * points_per_zombie;
+
 	players = get_players();
 	for(i = 0; i < players.size; i++)
 	{
@@ -2143,7 +2197,7 @@ nuke_powerup( drop_item, grabber )
 			continue;
 		}
 
-		players[i] maps\_zombiemode_score::player_add_points( "nuke_powerup", 400 );
+		players[i] maps\_zombiemode_score::player_add_points( "nuke_powerup", total_points );
 	}
 
 	if(level.gamemode != "survival")
@@ -2277,8 +2331,9 @@ full_ammo_powerup( drop_item, player )
 		players[i] notify( "zmb_disable_betty_prompt" );
 		for( x = 0; x < primary_weapons.size; x++ )
 		{
-			// Fill the clip
-			//players[i] SetWeaponAmmoClip( primary_weapons[x], WeaponClipSize( primary_weapons[x] ) );
+			// Fill the reserve & clip
+			players[i] maps\_zombiemode_weapons::give_max_ammo(primary_weapons[x]);
+			players[i] SetWeaponAmmoClip( primary_weapons[x], WeaponClipSize( primary_weapons[x] ) );
 
 			// weapon only uses clip ammo, so GiveMaxAmmo won't work
 			if(WeaponMaxAmmo(primary_weapons[x]) == 0)
@@ -2286,10 +2341,15 @@ full_ammo_powerup( drop_item, player )
 				players[i] SetWeaponAmmoClip(primary_weapons[x], WeaponClipSize(primary_weapons[x]));
 				continue;
 			}
-
+/*
 			if(level.gamemode == "survival")
 			{
+				weapon = primary_weapons[x];
+
 				players[i] maps\_zombiemode_weapons::give_max_ammo(primary_weapons[x]);
+
+				players[i] SetWeaponAmmoClip(weapon, WeaponClipSize(weapon)); //max ammo refills all clips
+
 			}
 			else
 			{
@@ -2308,7 +2368,7 @@ full_ammo_powerup( drop_item, player )
 
 				players[i] setWeaponAmmoStock(primary_weapons[x], new_ammo);
 			}
-
+*/
 			// fix for grenade ammo
 			if(is_lethal_grenade(primary_weapons[x]) || is_tactical_grenade(primary_weapons[x]))
 			{

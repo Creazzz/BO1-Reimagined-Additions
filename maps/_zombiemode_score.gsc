@@ -127,6 +127,15 @@ player_add_points( event, mod, hit_location ,is_dog)
 		player_points = player_points - split_player_points;
 	}
 
+	// Silenced Weapon Bonus Points
+	if( self GetCurrentWeapon() == "commando_upgraded_zm" )
+	{
+		if( event == "damage" || event == "damage_light" || event == "damage_ads" )
+		{
+			player_points += 10;
+		}
+	}
+
 	// Add the points
 	self add_to_player_score( player_points );
 	players = get_players();

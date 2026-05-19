@@ -1127,12 +1127,78 @@ turn_revive_on()
 			machine[i] playsound("zmb_perks_power_on");
 			machine[i] vibrate((0,-100,0), 0.3, 0.4, 3);
 			machine[i] thread perk_fx( "revive_light" );
+			machine[i] thread revive_flicker_loop();
 		}
 	}
 
 	level notify( "specialty_quickrevive_power_on" );
 }
 
+revive_flicker_loop()
+{
+    self endon("death");
+
+    flicker_active = false;
+
+    while(1)
+    {
+        players = get_players();
+        flicker = false;
+
+        for(i = 0; i < players.size; i++)
+        {
+            if(IsDefined(players[i].lives) && players[i].lives == 0)
+            {
+                flicker = true;
+                break;
+            }
+        }
+
+        // START flicker (only once)
+        if(flag("solo_game") && flicker && !flicker_active)
+        {
+			PlayFX(level._effect["poltergeist"], self.origin);
+			playsoundatposition ("zmb_box_move", self.origin);
+			self moveto(self.origin + (0,0,20),3);
+			if( isDefined( level.custom_vibrate_func ) )
+			{
+				[[ level.custom_vibrate_func ]]( self );
+			}
+			else
+			{
+				direction = self.origin;
+				direction = (direction[1], direction[0], 0);
+
+				if(direction[1] < 0 || (direction[0] > 0 && direction[1] > 0))
+				{
+					direction = (direction[0], direction[1] * -1, 0);
+				}
+				else if(direction[0] < 0)
+				{
+					direction = (direction[0] * -1, direction[1], 0);
+				}
+
+				self Vibrate((0, 1, 0), 10, 0.5, 3);
+			}
+			wait 0.9;
+			self thread perk_fx("revive_light_flicker");
+			wait 2.6;
+			self moveto(self.origin + (0,0,-20), 0.1);			
+			wait 0.1;
+			playsoundatposition ("fly_bump_bottle", self.origin);
+            flicker_active = true;
+        }
+
+        // STOP flicker (optional, if you want it to revert)
+        if(flag("solo_game") && !flicker && flicker_active)
+        {
+            self notify("stop_revive_flicker"); // if your FX supports stopping
+            flicker_active = false;
+        }
+
+        wait 0.2;
+    }
+}
 
 revive_solo_fx(machine_clip)
 {
@@ -1376,9 +1442,6 @@ perk_fx( fx )
 	playfxontag( level._effect[ fx ], self, "tag_origin" );
 }
 
-
-
-
 electric_perks_dialog()
 {
 	//TODO  TEMP Disable Revive in Solo games
@@ -1510,7 +1573,7 @@ vending_trigger_think()
 
 	case "specialty_endurance_upgrade":
 	case "specialty_endurance":
-		cost = 2500;
+		cost = 2000;
 		break;
 
 	case "specialty_flakjacket_upgrade":
@@ -1520,7 +1583,7 @@ vending_trigger_think()
 
 	case "specialty_deadshot_upgrade":
 	case "specialty_deadshot":
-		cost = 1500; // WW (02-03-11): Setting this low at first so more people buy it and try it (TEMP)
+		cost = 2000; // WW (02-03-11): Setting this low at first so more people buy it and try it (TEMP)
 		break;
 
 	case "specialty_additionalprimaryweapon_upgrade":
@@ -1853,7 +1916,7 @@ give_perk( perk, bought )
 	if(perk == "specialty_armorvest")
 	{
 		self.preMaxHealth = self.maxhealth;
-		self SetMaxHealth( level.zombie_vars["zombie_perk_juggernaut_health"] );
+		self SetMaxHealth( 200 );
 	}
 	else if(perk == "specialty_armorvest_upgrade")
 	{
@@ -1878,6 +1941,7 @@ give_perk( perk, bought )
 	if( perk == "specialty_deadshot" )
 	{
 		self SetClientFlag(level._ZOMBIE_PLAYER_FLAG_DEADSHOT_PERK);
+		self thread move_faster_while_ads();
 		//self SetPerk("specialty_fastsprintrecovery");
 		//self SetPerk("specialty_stalker");
 	}
@@ -2857,24 +2921,30 @@ additional_weapon_indicator(perk, perk_str)
 	}
 }
 
-move_faster_while_ads(perk_str)
+move_faster_while_ads()
 {
 	self endon("disconnect");
-	self endon(perk_str);
+	self endon("specialty_deadshot_stop");
 
 	set = false;
+
 	if(!IsDefined(self.move_speed))
 	{
 		self.move_speed = 1;
 	}
+
 	previous_ads = 0;
 	initial_ads = 0;
+
+	// universal ads multiplier
+	target_ads_speed = 2.5;
 
 	while(1)
 	{
 		current_ads = self PlayerADS();
-		//iprintln(current_ads);
-		if(current_ads == 0 || previous_ads > current_ads || self.still_reloading) // || self.is_reloading
+
+		// reset speed
+		if(current_ads == 0 || previous_ads > current_ads || self.still_reloading)
 		{
 			if(set)
 			{
@@ -2882,8 +2952,6 @@ move_faster_while_ads(perk_str)
 				self SetMoveSpeedScale(self.move_speed);
 			}
 		}
-		//as current_ads goes from 0 to 1, move_speed_increase should go from 1 to its max value
-		//example: if current_ads is .5 and move_speed_increase is 2.5 and self.move_speed is 1, the result should be 1.75
 		else
 		{
 			if(!set)
@@ -2891,7 +2959,8 @@ move_faster_while_ads(perk_str)
 				set = true;
 				initial_ads = previous_ads;
 			}
-			//only increase move speed during ads if the player was initially not ads, or else they will move faster than intended
+
+			// prevent weird stacking during ADS transition
 			if(current_ads < 1 && initial_ads != 0)
 			{
 				previous_ads = current_ads;
@@ -2901,61 +2970,79 @@ move_faster_while_ads(perk_str)
 
 			wep = self GetCurrentWeapon();
 			class = WeaponClass(wep);
-			move_speed_increase = 1;
-			if(class == "pistol" || class == "smg")
+			base_move_speed = 1;
+
+			// higher number means lesser speed boost
+			// commented numbers are original ads move speed, so invert it instead for realistic speeds
+			
+			if(class == "pistol")
 			{
-				if(IsSubStr(wep, "ppsh") || IsSubStr(wep, "mp40") || IsSubStr(wep, "ray_gun"))
+				// ww pistols
+				if(IsSubStr(wep, "freezegun") || IsSubStr(wep, "ray_gun"))
 				{
-					move_speed_increase = 2.5;
+					base_move_speed = 1.05; // 1
 				}
 				else
 				{
-					move_speed_increase = 1.25;
+					base_move_speed = 2; // 2
 				}
+			}
+			else if(class == "smg")
+			{
+				base_move_speed = 1.575; // 1.5
 			}
 			else if(class == "spread")
 			{
-				if(IsSubStr(wep, "ithaca"))
+				base_move_speed = 1.1; // 1
+			}
+			else if(class == "rifle")
+			{
+				base_move_speed = 1.15; // 1
+			}
+			else if(class == "sniper")
+			{
+				base_move_speed = 1.2; // 1
+			}
+			else if(class == "mg")
+			{
+				if(IsSubStr(wep, "hk21_upgraded"))
 				{
-					move_speed_increase = 1.25;
+					base_move_speed = 1.15; // 1
 				}
 				else
 				{
-					move_speed_increase = 2.5;
+					base_move_speed = 1.25; // 1
 				}
 			}
 			else if(class == "rocketlauncher" || class == "grenade")
 			{
-				move_speed_increase = 2;
-			}
-			else if(class == "mg")
-			{
-				move_speed_increase = 2.2;
-			}
-			else if(class == "rifle")
-			{
-				if(IsSubStr(wep, "sniper_explosive"))
+				if(IsSubStr(wep, "china_lake_upgraded"))
 				{
-					move_speed_increase = 2.25;
+					base_move_speed = 1.1; // 1
 				}
-				else if(IsSubStr(wep, "humangun") || IsSubStr(wep, "shrink_ray") || IsSubStr(wep, "microwavegun"))
+				else if(IsSubStr(wep, "m72_law_upgraded"))
 				{
-					move_speed_increase = 2.5;
+					base_move_speed = 1.2; // 1
 				}
 				else
 				{
-					move_speed_increase = 2.5;
+					base_move_speed = 1.3; // 1
 				}
 			}
 
-			//if not fully ads, only increase move speed partially based off how far ads the player is
+			move_speed_increase = target_ads_speed / base_move_speed;
+
+			// apply gradual ADS scaling
 			if(current_ads < 1)
 			{
 				move_speed_increase = 1 + ((move_speed_increase - 1) * current_ads);
 			}
+
 			self SetMoveSpeedScale(self.move_speed * move_speed_increase);
 		}
+
 		previous_ads = current_ads;
+
 		wait .001;
 	}
 }

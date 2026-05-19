@@ -1944,34 +1944,41 @@ setup_gungame_weapons()
 
 	if(!IsSubStr(level.script, "zombie_cod5_"))
 	{
-		level.gg_weps[2] = "ithaca_zm";
+		level.gg_weps[2] = "mp5k_zm";
 	}
 	else
 	{
-		level.gg_weps[2] = "zombie_shotgun";
+		level.gg_weps[2] = "mp40_zm";
 	}
-
-	level.gg_weps[3] = "spas_zm";
 
 	if(!IsSubStr(level.script, "zombie_cod5_"))
 	{
-		level.gg_weps[4] = "ak74u_zm";
+		level.gg_weps[3] = "ak74u_zm";
 	}
 	else
 	{
-		level.gg_weps[4] = "zombie_thompson";
+		level.gg_weps[3] = "zombie_thompson";
 	}
 
-	level.gg_weps[5] = "spectre_zm";
-	level.gg_weps[6] = "ppsh_zm";
-	level.gg_weps[7] = "fnfal_zm";
-	level.gg_weps[8] = "g11_lps_zm";
+	if(!IsSubStr(level.script, "zombie_cod5_"))
+	{
+		level.gg_weps[4] = "ithaca_zm";
+	}
+	else
+	{
+		level.gg_weps[4] = "zombie_shotgun";
+	}
+
+	level.gg_weps[5] = "spas_zm";
+	level.gg_weps[6] = "fnfal_zm";
+	level.gg_weps[7] = "g11_lps_zm";
+	level.gg_weps[8] = "aug_acog_zm";
 	level.gg_weps[9] = "famas_zm";
 	level.gg_weps[10] = "galil_zm";
-	level.gg_weps[11] = "stoner63_zm";
+	level.gg_weps[11] = "rpk_zm";
 	level.gg_weps[12] = "hk21_zm";
-	level.gg_weps[13] = "psg1_zm";
-	level.gg_weps[14] = "l96a1_zm";
+	level.gg_weps[13] = "l96a1_zm";
+	level.gg_weps[14] = "psg1_zm";
 	level.gg_weps[15] = "china_lake_zm";
 	level.gg_weps[16] = "m72_law_zm";
 	level.gg_weps[17] = "ray_gun_zm";

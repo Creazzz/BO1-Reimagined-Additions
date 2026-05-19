@@ -217,7 +217,7 @@ box_respin_respin_think(chest, player)
 	respin_hack.origin = self.origin + (0,0,24);
 	respin_hack.radius = 48;
 	respin_hack.height = 72;
-	respin_hack.script_int = 0;
+	respin_hack.script_int = -950;
 	respin_hack.script_float = 1.5;
 	respin_hack.player = player;
 	respin_hack.no_bullet_trace = true;

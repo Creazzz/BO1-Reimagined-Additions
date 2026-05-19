@@ -275,29 +275,57 @@ setSkill( reset, skill_override )
 	level.difficultySettings[ "flashbangedInvulFactor" ][ "hardened" ] = 0;
 	level.difficultySettings[ "flashbangedInvulFactor" ][ "veteran" ]  = 0;
 
+	// // level.invulTime_preShield: time player is invulnerable when hit before their health is low enough for a red overlay( should be very short )
+	// add_fractional_data_point( "invulTime_preShield", 0.0, 0.7 );
+	// add_fractional_data_point( "invulTime_preShield", 0.25, 0.6 ); // original easy
+	// add_fractional_data_point( "invulTime_preShield", 0.75, 0.35 ); // original normal
+	// add_fractional_data_point( "invulTime_preShield", 1.0, 0.3 );
+	// level.difficultySettings[ "invulTime_preShield" ][ "hardened" ] = 0.1;
+	// level.difficultySettings[ "invulTime_preShield" ][ "veteran" ] = 0.0;
+
+	// // level.invulTime_onShield: time player is invulnerable when hit the first time they get a red health overlay( should be reasonably long )
+	// add_fractional_data_point( "invulTime_onShield", 0.0, 1.0 );
+	// add_fractional_data_point( "invulTime_onShield", 0.25, 0.8 ); // original easy
+	// add_fractional_data_point( "invulTime_onShield", 0.75, 0.5 ); // original normal
+	// add_fractional_data_point( "invulTime_onShield", 1.0, 0.3 );
+	// level.difficultySettings[ "invulTime_onShield"  ][ "hardened" ] = 0.1;
+	// level.difficultySettings[ "invulTime_onShield"  ][ "veteran" ] = 0.05;
+
+	// // level.invulTime_postShield: time player is invulnerable when hit after the red health overlay is already up( should be short )
+	// add_fractional_data_point( "invulTime_postShield", 0.0, 0.6 );
+	// add_fractional_data_point( "invulTime_postShield", 0.25, 0.5 ); // original easy
+	// add_fractional_data_point( "invulTime_postShield", 0.75, 0.3 ); // original normal
+	// add_fractional_data_point( "invulTime_postShield", 1.0, 0.2 );
+	// level.difficultySettings[ "invulTime_postShield" ][ "hardened" ] = 0.1;
+	// level.difficultySettings[ "invulTime_postShield" ][ "veteran" ] = 0.0;
+
+
+// -------------------------------------------------------------------------------------------------------------------------
+	// No Grace Period
 	// level.invulTime_preShield: time player is invulnerable when hit before their health is low enough for a red overlay( should be very short )
-	add_fractional_data_point( "invulTime_preShield", 0.0, 0.7 );
-	add_fractional_data_point( "invulTime_preShield", 0.25, 0.6 ); // original easy
-	add_fractional_data_point( "invulTime_preShield", 0.75, 0.35 ); // original normal
-	add_fractional_data_point( "invulTime_preShield", 1.0, 0.3 );
-	level.difficultySettings[ "invulTime_preShield" ][ "hardened" ] = 0.1;
-	level.difficultySettings[ "invulTime_preShield" ][ "veteran" ] = 0.0;
+	add_fractional_data_point( "invulTime_preShield", 0, 0 );
+	add_fractional_data_point( "invulTime_preShield", 0, 0 ); // original easy
+	add_fractional_data_point( "invulTime_preShield", 0, 0 ); // original normal
+	add_fractional_data_point( "invulTime_preShield", 0, 0 );
+	level.difficultySettings[ "invulTime_preShield" ][ "hardened" ] = 0;
+	level.difficultySettings[ "invulTime_preShield" ][ "veteran" ] = 0;
 
 	// level.invulTime_onShield: time player is invulnerable when hit the first time they get a red health overlay( should be reasonably long )
-	add_fractional_data_point( "invulTime_onShield", 0.0, 1.0 );
-	add_fractional_data_point( "invulTime_onShield", 0.25, 0.8 ); // original easy
-	add_fractional_data_point( "invulTime_onShield", 0.75, 0.5 ); // original normal
-	add_fractional_data_point( "invulTime_onShield", 1.0, 0.3 );
-	level.difficultySettings[ "invulTime_onShield"  ][ "hardened" ] = 0.1;
-	level.difficultySettings[ "invulTime_onShield"  ][ "veteran" ] = 0.05;
+	add_fractional_data_point( "invulTime_onShield", 0, 0 );
+	add_fractional_data_point( "invulTime_onShield", 0, 0 ); // original easy
+	add_fractional_data_point( "invulTime_onShield", 0, 0 ); // original normal
+	add_fractional_data_point( "invulTime_onShield", 0, 0 );
+	level.difficultySettings[ "invulTime_onShield"  ][ "hardened" ] = 0;
+	level.difficultySettings[ "invulTime_onShield"  ][ "veteran" ] = 0;
 
 	// level.invulTime_postShield: time player is invulnerable when hit after the red health overlay is already up( should be short )
-	add_fractional_data_point( "invulTime_postShield", 0.0, 0.6 );
-	add_fractional_data_point( "invulTime_postShield", 0.25, 0.5 ); // original easy
-	add_fractional_data_point( "invulTime_postShield", 0.75, 0.3 ); // original normal
-	add_fractional_data_point( "invulTime_postShield", 1.0, 0.2 );
-	level.difficultySettings[ "invulTime_postShield" ][ "hardened" ] = 0.1;
-	level.difficultySettings[ "invulTime_postShield" ][ "veteran" ] = 0.0;
+	add_fractional_data_point( "invulTime_postShield", 0, 0 );
+	add_fractional_data_point( "invulTime_postShield", 0, 0 ); // original easy
+	add_fractional_data_point( "invulTime_postShield", 0, 0 ); // original normal
+	add_fractional_data_point( "invulTime_postShield", 0, 0 );
+	level.difficultySettings[ "invulTime_postShield" ][ "hardened" ] = 0;
+	level.difficultySettings[ "invulTime_postShield" ][ "veteran" ] = 0;
+// -------------------------------------------------------------------------------------------------------------------------
 
 	// level.playerHealth_RegularRegenDelay
 	// The delay before you regen health after getting hurt
@@ -449,7 +477,7 @@ setSkill( reset, skill_override )
 	setdvar( "autodifficulty_original_setting", level.gameskill );
 	if( GetDvar( #"g_gametype" ) != "vs" )
 	{
-		setsaveddvar( "player_meleeDamageMultiplier", 100 / 250 );
+		setsaveddvar( "player_meleeDamageMultiplier", 100 / 200 );
 	}
 
 
@@ -471,7 +499,7 @@ setSkill( reset, skill_override )
 
 	if ( GetDvar( "zombiemode" ) == "1" )
 	{
-		level.healthOverlayCutoff = 0.2;
+		level.healthOverlayCutoff = 0.45;
 	}
 }
 
@@ -1271,8 +1299,8 @@ playerHealthRegen()
 	veryHurt = false;
 	playerJustGotRedFlashing = false;
 
-	self thread playerBreathingSound(self.maxhealth * 0.2);
-	self thread playerHeartbeatSound(self.maxhealth * 0.2);
+	self thread playerBreathingSound();
+	self thread playerHeartbeatSound();
 	self thread endPlayerBreathingSoundOnDeath();
 
 	invulTime = 0;
@@ -1304,7 +1332,14 @@ playerHealthRegen()
 		max_health_ratio = self.maxhealth / 100;
 		regenRate = 0.05 / max_health_ratio;
 
-		if( health_ratio > level.healthOverlayCutoff )
+		overlayCutoff = 0.45;
+
+		if(self HasPerk("specialty_armorvest"))
+		{
+			overlayCutoff *= 0.5;
+		}
+
+		if( health_ratio > overlayCutoff )
 		{
 			if( self player_flag( "player_has_red_flashing_overlay" ) )
 			{
@@ -1332,7 +1367,7 @@ playerHealthRegen()
 
 		wasVeryHurt = veryHurt;
 
-		if( health_ratio <= level.healthOverlayCutoff )
+		if( health_ratio <= overlayCutoff )
 		{
 			veryHurt = true;
 
@@ -1648,7 +1683,15 @@ playerBreathingSound(healthcap)
 			return;
 		}
 		// Player still has a lot of health so no breathing sound
-		healthcap = self.maxhealth * 0.2;
+
+		overlayCutoff = 0.45;
+
+		if(self HasPerk("specialty_armorvest"))
+		{
+			overlayCutoff *= 0.5;
+		}
+
+		healthcap = self.maxhealth * overlayCutoff;
 		if (player.health > healthcap || player maps\_laststand::player_is_in_laststand() || player.sessionstate == "spectator")
 		{
 			player notify ("end_heartbeat_loop");
@@ -1690,7 +1733,14 @@ playerHeartbeatSound(healthcap)
 		//return;
 
 		// Player still has a lot of health so no hearbeat sound and set to default hearbeat wait
-		healthcap = self.maxhealth * 0.2;
+		overlayCutoff = 0.45;
+
+		if(self HasPerk("specialty_armorvest"))
+		{
+			overlayCutoff *= 0.5;
+		}
+
+		healthcap = self.maxhealth * overlayCutoff;
 		if (self.health > healthcap || self.sessionstate == "spectator")
 		{
 			continue;

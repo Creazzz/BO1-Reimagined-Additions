@@ -140,7 +140,7 @@ PlayerLastStand( eInflictor, attacker, iDamage, sMeansOfDeath, sWeapon, vDir, sH
 
 	if(IsDefined(self._retain_perks))
 	{
-		self.health = 250;
+		self.health = 200;
 	}
 	else
 	{

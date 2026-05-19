@@ -171,14 +171,14 @@ main()
 	set_zombie_var( "zombie_powerup_drop_max_per_round", 3 );	// lower this to make drop happen more often
 
 	// Check under the machines for change
-	trigs = GetEntArray( "audio_bump_trigger", "targetname" );
+	/*trigs = GetEntArray( "audio_bump_trigger", "targetname" );
 	for ( i=0; i<trigs.size; i++ )
 	{
 		if ( IsDefined(trigs[i].script_sound) && trigs[i].script_sound == "fly_bump_bottle" )
 		{
 			trigs[i] thread check_for_change();
 		}
-	}
+	}*/
 
 	trigs = GetEntArray( "trig_ee", "targetname" );
 	array_thread( trigs, ::extra_events);
@@ -1541,7 +1541,7 @@ electrocute_timeout()
 
 //*** AUDIO SECTION ***
 
-check_for_change()
+/*check_for_change()
 {
 	while (1)
 	{
@@ -1557,7 +1557,7 @@ check_for_change()
 		wait(0.1);
 	}
 }
-
+*/
 extra_events()
 {
 	self UseTriggerRequireLookAt();

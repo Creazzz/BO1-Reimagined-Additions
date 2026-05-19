@@ -240,7 +240,7 @@ init_weapons()
 	// Pistols
 	add_zombie_weapon( "m1911_zm",					"m1911_upgraded_zm",					&"ZOMBIE_WEAPON_M1911",					50,		"pistol",			"",		undefined );
 	add_zombie_weapon( "python_zm",					"python_upgraded_zm",					&"ZOMBIE_WEAPON_PYTHON",				2200,	"pistol",			"",		undefined );
-	add_zombie_weapon( "cz75_zm",					"cz75_upgraded_zm",						&"ZOMBIE_WEAPON_CZ75",					50,		"pistol",			"",		undefined );
+	add_zombie_weapon( "cz75_zm",					"cz75dw_upgraded_zm",					&"ZOMBIE_WEAPON_CZ75",					50,		"pistol",			"",		undefined );
 
 	//	Weapons - SMGs
 	add_zombie_weapon( "ak74u_zm",					"ak74u_upgraded_zm",					&"REIMAGINED_WEAPON_AK74U",					1200,		"smg",				"",		undefined );
@@ -248,10 +248,10 @@ init_weapons()
 	add_zombie_weapon( "mp40_zm",					"mp40_upgraded_zm",						&"ZOMBIE_WEAPON_MP40",					1000,		"smg",				"",		undefined );
 	add_zombie_weapon( "mpl_zm",					"mpl_upgraded_zm",						&"ZOMBIE_WEAPON_MPL",					1000,		"smg",				"",		undefined );
 	add_zombie_weapon( "pm63_zm",					"pm63_upgraded_zm",						&"ZOMBIE_WEAPON_PM63",					1000,		"smg",				"",		undefined );
-	add_zombie_weapon( "spectre_zm",				"spectre_upgraded_zm",					&"ZOMBIE_WEAPON_SPECTRE",				50,		"smg",				"",		undefined );
+	//add_zombie_weapon( "spectre_zm",				"spectre_upgraded_zm",					&"ZOMBIE_WEAPON_SPECTRE",				50,		"smg",				"",		undefined );
 
 	//	Weapons - Dual Wield
-	add_zombie_weapon( "cz75dw_zm",					"cz75dw_upgraded_zm",					&"ZOMBIE_WEAPON_CZ75DW",				50,		"dualwield",		"",		undefined );
+	//add_zombie_weapon( "cz75dw_zm",					"cz75dw_upgraded_zm",					&"ZOMBIE_WEAPON_CZ75DW",				50,		"dualwield",		"",		undefined );
 
 	//	Weapons - Shotguns
 	add_zombie_weapon( "ithaca_zm",					"ithaca_upgraded_zm",					&"ZOMBIE_WEAPON_ITHACA",				1500,		"shotgun",			"",		undefined );
@@ -294,7 +294,7 @@ init_weapons()
  	add_zombie_weapon( "zombie_cymbal_monkey",		undefined,								&"ZOMBIE_WEAPON_SATCHEL_2000", 			2000,	"monkey",			"",		undefined );
  	add_zombie_weapon( "ray_gun_zm", 				"ray_gun_upgraded_zm",					&"ZOMBIE_WEAPON_RAYGUN", 				10000,	"raygun",			"",		undefined );
 
- 	add_zombie_weapon( "tesla_gun_zm",			"tesla_gun_upgraded_zm",				&"ZOMBIE_WEAPON_TESLA", 				10,		"tesla",			"",		undefined );
+ 	add_zombie_weapon( "tesla_gun_zm",			"tesla_gun_upgraded_zm",					&"ZOMBIE_WEAPON_TESLA", 				10,		"tesla",			"",		undefined );
 
  	add_zombie_weapon( "thundergun_zm",				"thundergun_upgraded_zm",				&"ZOMBIE_WEAPON_THUNDERGUN", 			10,		"thunder",			"",		undefined );
  	add_zombie_weapon( "crossbow_explosive_zm",		"crossbow_explosive_upgraded_zm",		&"ZOMBIE_WEAPON_CROSSBOW_EXPOLOSIVE",	10,		"crossbow",			"",		undefined );
@@ -307,12 +307,12 @@ init_weapons()
  	add_zombie_weapon( "zombie_black_hole_bomb",		undefined,								&"ZOMBIE_WEAPON_SATCHEL_2000", 			2000,	"gersh",			"",		undefined );
  	add_zombie_weapon( "zombie_nesting_dolls",		undefined,								&"ZOMBIE_WEAPON_NESTING_DOLLS", 		2000,	"dolls",	"",		undefined );
 
- 	add_zombie_weapon( "ak47_zm",					"ak47_ft_upgraded_zm",					&"ZOMBIE_WEAPON_COMMANDO",				100,	"assault",			"",		undefined );
- 	add_zombie_weapon( "stoner63_zm",				"stoner63_upgraded_zm",					&"ZOMBIE_WEAPON_COMMANDO",				100,	"mg",			"",		undefined );
+ 	//add_zombie_weapon( "ak47_zm",					"ak47_ft_upgraded_zm",					&"ZOMBIE_WEAPON_COMMANDO",				100,	"assault",			"",		undefined );
+ 	//add_zombie_weapon( "stoner63_zm",				"stoner63_upgraded_zm",					&"ZOMBIE_WEAPON_COMMANDO",				100,	"mg",			"",		undefined );
  	add_zombie_weapon( "psg1_zm",					"psg1_upgraded_zm",						&"ZOMBIE_WEAPON_COMMANDO",				100,	"sniper",			"",		undefined );
- 	add_zombie_weapon( "ppsh_zm",					"ppsh_upgraded_zm",						&"ZOMBIE_WEAPON_COMMANDO",				100,	"smg",			"",		undefined );
+ 	//add_zombie_weapon( "ppsh_zm",					"ppsh_upgraded_zm",						&"ZOMBIE_WEAPON_COMMANDO",				100,	"smg",			"",		undefined );
 
- 	add_zombie_weapon( "molotov_zm", 				undefined,								&"ZOMBIE_WEAPON_FRAG_GRENADE",			250,	"grenade",			"",		undefined );
+ 	//add_zombie_weapon( "molotov_zm", 				undefined,								&"ZOMBIE_WEAPON_FRAG_GRENADE",			250,	"grenade",			"",		undefined );
 
  	add_zombie_weapon( "combat_knife_zm",			undefined,								&"ZOMBIE_WEAPON_KNIFE_BALLISTIC",		50,		"bowie",			"",		undefined );
  	add_zombie_weapon( "combat_bowie_knife_zm",		undefined,								&"ZOMBIE_WEAPON_KNIFE_BALLISTIC",		50,		"bowie",			"",		undefined );
@@ -1256,6 +1256,7 @@ treasure_chest_think()
 	self disable_trigger();
 
 	self.chest_origin waittill( "randomization_done" );
+	self.chest_origin.randomization_done_time = getTime();
 
 	// refund money from teddy.
 	if (flag("moving_chest_now") && !self._box_opened_by_fire_sale && IsDefined(user_cost))
@@ -1289,6 +1290,10 @@ treasure_chest_think()
 		// Limit its visibility to the player who bought the box
 		self enable_trigger();
 		self thread treasure_chest_timeout();
+
+		// Call to melee listener
+		self.picked_via_melee = false;
+		user thread custom_box_melee_listener(self);
 
 		// make sure the guy that spent the money gets the item
 		// SRS 9/3/2008: ...or item goes back into the box if we time out
@@ -3174,7 +3179,7 @@ treasure_chest_give_weapon( weapon_string )
 		weapon_string = "knife_ballistic_sickle_zm";
 	}
 
-	if (weapon_string == "tesla_gun_zm" || weapon_string == "thundergun_zm" || weapon_string == "freezegun_zm" || weapon_string == "sniper_explosive_zm" || weapon_string == "humangun_zm" || weapon_string == "shrink_ray_zm" || weapon_string == "microwavegundw_zm")
+	if (weapon_string == "tesla_gun_zm" || weapon_string == "thundergun_zm" || weapon_string == "freezegun_zm" || weapon_string == "sniper_explosive_zm" || weapon_string == "humangun_zm" || weapon_string == "shrink_ray_zm" || weapon_string == "microwavegundw_zm" || weapon_string == "ray_gun_zm")
 	{
 		playsoundatposition("mus_wonder_weapon_stinger", (0,0,0));
 	}
@@ -4291,5 +4296,157 @@ give_max_ammo(weapon, start_ammo, fill_clip)
 			// remove 1 stock clip (GiveMaxAmmo adds 2 stock clips if player has perk "specialty_stockpile")
 			self SetWeaponAmmoStock(weapon, self GetWeaponAmmoStock(weapon) - WeaponClipSize(weapon));
 		}
+	}
+}
+
+// Melee Box Share
+custom_box_melee_listener(chest)
+{
+    self endon("death");
+    chest endon("weapon_grabbed");
+	
+
+    while(1)
+    {
+        if(self meleeButtonPressed() && distance(self.origin, chest.origin) <= 100)
+        {
+            chest.picked_via_melee = true;
+			chest notify("picked_via_melee");
+			chest.box_rerespun = true;
+
+            // moon logic
+            org = chest.chest_origin.origin;
+
+            if(IsDefined(chest.chest_origin.weapon_model))
+            {
+                chest.chest_origin.weapon_model notify("kill_respin_respin_think_thread");
+                chest.chest_origin.weapon_model notify("kill_weapon_movement");
+                chest.chest_origin.weapon_model moveto(org + (0,0,30), 0.5);
+            }
+
+            if(IsDefined(chest.chest_origin.weapon_model_dw))
+            {
+                chest.chest_origin.weapon_model_dw notify("kill_weapon_movement");
+                chest.chest_origin.weapon_model_dw moveto(org + (0,0,30) - (3,3,3), 0.5);
+            }
+
+            chest thread custom_fake_weapon_powerup_thread(
+                chest.chest_origin.weapon_model,
+                chest.chest_origin.weapon_model_dw
+            );
+
+            // stops normal pickup
+            chest notify("weapon_grabbed");
+
+            return;
+        }
+
+        wait 0.05;
+    }
+}
+
+custom_fake_weapon_powerup_thread(weapon1, weapon2)
+{
+	weapon1 endon ("death");
+	
+	playfxontag (level._effect["powerup_on"], weapon1, "tag_origin");
+	playfxontag (level._effect["powerup_grabbed"], weapon1, "tag_origin");
+	
+	playsoundatposition("zmb_spawn_powerup", weapon1.origin);
+	weapon1 PlayLoopSound("zmb_spawn_powerup_loop");
+	
+	self thread custom_fake_weapon_powerup_timeout(weapon1, weapon2);
+	
+	baseYaw   = weapon1.angles[1];
+	basePitch = weapon1.angles[0];
+	baseRoll  = weapon1.angles[2];
+
+	while (isdefined(weapon1))
+	{
+		waittime = randomfloatrange(3, 5);
+
+		yaw   = baseYaw   + (randomint(40) - 20);
+		pitch = basePitch + (randomint(40) - 20);
+		roll  = baseRoll  + (randomint(40) - 20);
+
+		weapon1 rotateto((pitch, yaw, roll), waittime, waittime * 0.5, waittime * 0.5);
+
+		if(IsDefined(weapon2))
+		{
+			weapon2 rotateto((pitch, yaw, roll), waittime, waittime * 0.5, waittime * 0.5);
+		}
+
+		wait waittime - 0.1;
+	}
+}
+
+custom_fake_weapon_powerup_timeout(weapon1, weapon2)
+{
+	weapon1 endon ("death");
+
+	totalTime = 9.0;
+
+	if(!IsDefined(self.chest_origin.randomization_done_time))
+	{
+		timeLeft = totalTime;
+	}
+	else
+	{
+		elapsed = (getTime() - self.chest_origin.randomization_done_time) / 1000;
+		timeLeft = totalTime - elapsed;
+	}
+
+	if(timeLeft <= 0)
+	{
+		if(IsDefined(weapon1))
+			weapon1 delete();
+
+		if(IsDefined(weapon2))
+			weapon2 delete();
+
+		return;
+	}
+
+	visible = true;
+
+	while(timeLeft > 0)
+	{
+		interval = 0.5;
+
+		if(timeLeft < 2.0)
+			interval = 0.1;
+		else if(timeLeft < 4.0)
+			interval = 0.25;
+
+		if (visible)
+		{
+			weapon1 hide();
+			if(IsDefined(weapon2))
+				weapon2 hide();
+			visible = false;
+		}
+		else
+		{
+			weapon1 show();
+			if(IsDefined(weapon2))
+				weapon2 hide();
+			visible = true;
+		}
+
+		wait interval;
+		timeLeft -= interval;
+	}
+	
+	//self.chest.chest_origin notify("weapon_grabbed");
+	self.chest notify( "trigger", level );  
+	
+	if(IsDefined(weapon1))
+	{
+		weapon1 Delete();
+	}
+	
+	if(IsDefined(weapon2))
+	{
+		weapon2 Delete();
 	}
 }

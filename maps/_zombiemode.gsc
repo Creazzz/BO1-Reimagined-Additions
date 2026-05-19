@@ -40,6 +40,10 @@ main()
 	level.zombie_pathing_failed = 0;
 	level.zombie_breadcrumb_failed = 0;
 
+	//tracking spare change perk bonus
+	level.perk_bonus_used = [];
+	level thread perkbonus_onPlayerConnected();
+
 	level.zombie_visionset = "zombie_neutral";
 
 	if(GetDvar("anim_intro") == "1")
@@ -1544,6 +1548,7 @@ difficulty_init()
 		}
 		else
 		{
+			//starting points
 			players[p].score = 500;
 			//players[p].score = 1000000;
 		}
@@ -1592,6 +1597,86 @@ difficulty_init()
 	}
 }
 
+// Perk Bonus when Prone
+perkbonus_onPlayerConnected()
+{
+    for(;;)
+    {
+        level waittill("connected", player);
+        player thread perkbonus_onSpawn();
+    }
+}
+
+perkbonus_onSpawn()
+{
+    self endon("disconnect");
+
+    for(;;)
+    {
+        self waittill("spawned_player");
+        self thread perkbonus_loop();
+    }
+}
+
+perkbonus_loop()
+{
+    self endon("disconnect");
+    self endon("spawned_player");
+
+    wait 5;
+
+    trigger_radius = 80;
+    self.perk_bonus_cooldown = false;
+
+    if(!isDefined(level.perk_machines))
+    {
+        level.perk_machines = GetEntArray("zombie_vending", "targetname");
+    }
+
+    for(;;)
+    {
+        if(self GetStance() == "prone" && !self.perk_bonus_cooldown)
+        {
+            for(i = 0; i < level.perk_machines.size; i++)
+            {
+                if(Distance(self.origin, level.perk_machines[i].origin) < trigger_radius)
+                {
+                    machine_id = level.perk_machines[i] getEntityNumber();
+                    already_used = false;
+
+                    for(j = 0; j < level.perk_bonus_used.size; j++)
+                    {
+                        if(level.perk_bonus_used[j] == machine_id)
+                        {
+                            already_used = true;
+                            break;
+                        }
+                    }
+
+                    if(!already_used)
+                    {
+                        self.perk_bonus_cooldown = true;
+                        level.perk_bonus_used[level.perk_bonus_used.size] = machine_id;
+
+                        self playsound("zmb_cha_ching");
+                        self maps\_zombiemode_score::add_to_player_score(100);
+
+                        self thread perkbonus_resetCooldown();
+                        break;
+                    }
+                }
+            }
+        }
+
+        wait 0.05;
+    }
+}
+
+perkbonus_resetCooldown()
+{
+    wait 0.5;
+    self.perk_bonus_cooldown = false;
+}
 
 //
 // NETWORK SECTION ====================================================================== //
@@ -1677,6 +1762,8 @@ onPlayerConnect_clientDvars()
 		"hud_showStance", "0",
 		"cg_thirdPerson", "0",
 		"cg_fov", "90",
+		"r_dof_enable", "0",
+		"cg_crosshairAlphaMin", "1",
 		"cg_thirdPersonAngle", "0",
 		"ammoCounterHide", "1",
 		"miniscoreboardhide", "1",
@@ -1695,7 +1782,7 @@ onPlayerConnect_clientDvars()
 	// Enabling the FPS counter in ship for now
 	//self setclientdvar( "cg_drawfps", "1" );
 
-	self setClientDvar( "aim_lockon_pitch_strength", 0.0 );
+	self setClientDvar( "aim_lockon_pitch_strength", 0 );
 
 	if(!level.wii)
 	{
@@ -2198,18 +2285,16 @@ player_out_of_playable_area_monitor()
 					self playlocalsound( "zmb_laugh_child" );
 				}
 
-				wait( 0.5 );
+			    // store original lives
+    			oldLives = self.lives;
 
-				if ( getplayers().size == 1 && flag( "solo_game" ) && is_true( self.waiting_to_revive ) )
-				{
-					level notify( "end_game" );
-				}
-				else
-				{
-					self.lives = 0;
-					self dodamage( self.health + 1000, self.origin );
-					self.bleedout_time = 0;
-				}
+				// instant death
+				self.lives = 0;
+				self dodamage( self.health + 1000, self.origin );
+				self.bleedout_time = 0;
+
+				//restore original lives
+				self.lives = oldLives;
 			}
 		}
 
@@ -5718,7 +5803,7 @@ player_damage_override( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, 
 	// when it wasn't. This led to SREs about undefined and int being compared on death (self.lives was never defined on the host). While
 	// adding the check for the solo game flag we found that we would have to create a complex OR inside of the if check below. By breaking
 	// the conditions out in to their own variables we keep the complexity without making it look like a mess.
-	solo_death = ( players.size == 1 && flag( "solo_game" ) && (self.lives == 0 || self.num_perks == 0) ); // there is only one player AND the flag is set AND self.lives equals 0
+	solo_death = ( players.size == 1 && flag( "solo_game" ) && (self.lives == 0 || !self HasPerk("specialty_quickrevive")) ); // there is only one player AND the flag is set AND self.lives equals 0
 	non_solo_death = ( players.size > 1 || ( players.size == 1 && !flag( "solo_game" ) ) ); // the player size is greater than one OR ( players.size equals 1 AND solo flag isn't set )
 
 	if ( (solo_death || non_solo_death) ) // if only one player on their last life or any game that started with more than one player
@@ -5733,7 +5818,7 @@ player_damage_override( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, 
 
 	if( count == players.size )
 	{
-		if ( players.size == 1 && flag( "solo_game" ) && self.lives > 0 && self.num_perks > 0 )
+		if ( players.size == 1 && flag( "solo_game" ) && self.lives > 0 && self HasPerk("specialty_quickrevive") )
 		{
 			self thread wait_and_revive();
 			return finalDamage;
@@ -5797,6 +5882,7 @@ register_player_damage_callback( func )
 
 wait_and_revive()
 {
+	
 	flag_set( "wait_and_revive" );
 
 	if ( isdefined( self.waiting_to_revive ) && self.waiting_to_revive == true )
